@@ -56,7 +56,7 @@ partial class Manager {
         }
     }
     void Help(){
-        string file=Path.Combine(dir,"使用说明.txt");
+        string file=Path.GetFullPath(Path.Combine(dir,"..","README.md"));
         try{Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+file+"\""){UseShellExecute=false});}
         catch{MessageBox.Show(this,"说明文件在 "+file);}
     }

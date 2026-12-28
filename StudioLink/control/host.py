@@ -16,7 +16,8 @@ import win32event
 
 SOURCE = Path(__file__).resolve().parents[2] / 'StudioLink'
 DEFAULT = Path.home() / 'Documents' / 'ClaudeStudio'
-DOCKER = Path(r'C:\Program Files\Docker\Docker\resources\bin\docker.exe')
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'ClaudeManager/backend'))
+from windows_apps import DOCKER
 PIPE = 'npipe:////./pipe/dockerDesktopLinuxEngine'
 DESK, NET = 'ccdclassic-desktop-1', 'ccdclassic-net-1'
 CLIENT = '/config/.local/share/windows-studio/studio_mcp.py'

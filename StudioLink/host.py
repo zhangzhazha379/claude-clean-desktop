@@ -8,7 +8,6 @@ P=Path
 home=P.home()
 jy=home/'AppData/Local/JianyingPro/Apps'
 apps={'Jianying':jy/'JianyingPro.exe','Photoshop':P(r'C:\Program Files\Adobe\Adobe Photoshop 2024\Photoshop.exe'),'Premiere':P(r'C:\Program Files\Adobe\Adobe Premiere Pro 2024\Adobe Premiere Pro.exe')}
-docker=r'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
 import shutil
 binpath=P(shutil.which('ffmpeg.exe') or r'C:\Program Files\ffmpeg\bin\ffmpeg.exe').parent
 roots=[home/'Documents/ClaudeStudio']

@@ -11,14 +11,12 @@ from pathlib import Path
 import socket
 import subprocess as sp
 import time
+from windows_apps import DOCKER_DIR, DOCKER as CLI, EDGE
 
 
 MANAGER = Path(__file__).resolve().parents[1]
 DESKTOPS = MANAGER / 'data' / 'desktops'
 LAB = MANAGER.parent / 'GoldCage-Lab'
-DOCKER_DIR = Path(r'C:\Program Files\Docker\Docker')
-CLI = DOCKER_DIR / 'resources/bin/docker.exe'
-EDGE = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 ENDPOINT = 'npipe:////./pipe/dockerDesktopLinuxEngine'
 VOLUMES = {'home': '/config', 'skills': '/skills', 'desktop': '/workspace/Desktop',
            'downloads': '/workspace/Downloads', 'code': '/workspace/code'}

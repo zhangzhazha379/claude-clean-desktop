@@ -27,7 +27,8 @@ def configure():
         raise RuntimeError('请核对网卡名称与出口配置。')
 
 
-EDGE = Path(os.environ['ProgramFiles(x86)']) / 'Microsoft/Edge/Application/msedge.exe'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ClaudeManager/backend'))
+from windows_apps import EDGE
 DATA = Path(os.environ['LOCALAPPDATA']) / 'Claude-Clean-Web'
 URL = 'https://claude.ai/'
 TITLE = 'Claude · CrownLA'

@@ -2,11 +2,13 @@
 import inspect
 import json
 import os
+import sys
 from pathlib import Path
 import re
 import subprocess
 
-CLI = r"C:\Program Files\Docker\Docker\resources\bin\docker.exe"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ClaudeManager/backend'))
+from windows_apps import DOCKER as CLI
 HOST = "npipe:////./pipe/dockerDesktopLinuxEngine"
 DESKTOP = "ccdclassic-desktop-1"
 SOURCE = Path(__file__).resolve().parents[1] / "StudioLink" / "studio_mcp.py"

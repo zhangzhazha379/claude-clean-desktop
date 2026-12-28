@@ -16,8 +16,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCKER_DIR = Path(r'C:\Program Files\Docker\Docker')
-DOCKER = DOCKER_DIR / 'resources/bin/docker.exe'
+from windows_apps import DOCKER_DIR, DOCKER
 ENGINE = 'npipe:////./pipe/dockerDesktopLinuxEngine'
 POWERSHELL = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
 HIDDEN = sp.CREATE_NO_WINDOW
@@ -242,7 +241,7 @@ def _row(state, detail, http=False, relay=False):
 def _web_status(host):
     if host['edge']:
         return _row('running','专用 Edge 正在运行。')
-    return _row('ready','使用本机默认网络。')
+    return _row('ready','使用独立 Edge 配置，网络选项见环境详情。')
 
 
 def _status(item, host, rows):

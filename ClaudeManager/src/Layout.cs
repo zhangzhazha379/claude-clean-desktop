@@ -186,7 +186,7 @@ partial class Manager {
     }
     void Section(string label,List<Row> items,bool web){
         var h=new DockPanel{Margin=M(1,20,2,10)};
-        var tag=T(web?"原网页登录资料保留，剪映工具请用 3003 客户端":metrics?"磁盘统计五个命名卷":"点击「···」可编辑、备份或归档",muted,12.5);
+        var tag=T(web?"独立 Edge 配置，剪映工具请用 3003 客户端":metrics?"磁盘统计五个命名卷":"点击「···」可编辑、备份或归档",muted,12.5);
         Put(h,tag,Dock.Right);Put(h,T(label,ink,15.5,true));listing.Children.Add(h);
         var stack=new StackPanel();
         var box=Box(stack,"White",12);box.BorderBrush=B(edge);box.BorderThickness=new Thickness(1);

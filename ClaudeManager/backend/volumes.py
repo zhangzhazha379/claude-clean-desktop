@@ -13,7 +13,7 @@ import tarfile
 import uuid
 import zlib
 
-_CLI = r"C:\Program Files\Docker\Docker\resources\bin\docker.exe"
+from windows_apps import DOCKER as _CLI
 _HOST = "npipe:////./pipe/dockerDesktopLinuxEngine"
 _IMAGE = "ccd-desktop:la"
 _CUSTOM = Path(__file__).resolve().parents[1] / "data" / "desktops"

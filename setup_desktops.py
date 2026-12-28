@@ -71,7 +71,12 @@ def render():
 
 def docker(*args):
     env={k:v for k,v in os.environ.items() if not k.upper().startswith(('DOCKER_','COMPOSE_'))}
-    sp.run([p.CLI,'--host',p.ENDPOINT,*args],check=True,env=env)
+    try:
+        sp.run([p.CLI,'--host',p.ENDPOINT,*args],check=True,env=env)
+    except sp.CalledProcessError as exc:
+        if args[0] in ('build','pull'):
+            raise RuntimeError('[E50] 镜像构建或下载失败。请查看上方报错及 docs/Troubleshooting.md 的 E50，修复后重试 Install.cmd。') from exc
+        raise RuntimeError('[E33] Docker Compose 不可用，请核对 Docker Desktop 和 Linux 容器模式。') from exc
 
 
 def build(images):
@@ -93,7 +98,9 @@ def build(images):
             folder=context/'root/usr'/rel
             folder.mkdir(parents=True,exist_ok=True)
             image.save(folder/'wallpaper.jpg',quality=93)
+        print('[6/7] 构建 GoldCage 基础镜像。首次需要下载多个软件包，请保持网络连接。',flush=True)
         docker('build','-t','ccd-base:local',context)
+    print('[7/7] 构建三套地区镜像并下载网关。',flush=True)
     build_regions()
     for image in sorted(images):
         docker('pull',image)
@@ -115,13 +122,19 @@ def main():
     docker('compose','version')
     if p._docker('info','--format','{{.OSType}}').strip()!='linux':
         raise RuntimeError('请启用 Docker Desktop 的 Linux 引擎。')
-    inventory=p._inventory()
-    for key in PORTS:
-        item=console.base_item(key)
-        p._check(item,inventory,existing=(Path(item['folder'])/'INITIALIZED').is_file())
-    images=render()
-    sp.run([os.environ['SystemRoot']+r'\System32\WindowsPowerShell\v1.0\powershell.exe',
-            '-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'ClaudeManager/src/Build.ps1'],check=True)
+    try:
+        inventory=p._inventory()
+        for key in PORTS:
+            item=console.base_item(key)
+            p._check(item,inventory,existing=(Path(item['folder'])/'INITIALIZED').is_file())
+        images=render()
+    except (RuntimeError,ValueError,OSError) as exc:
+        raise RuntimeError(f'[E40] 桌面配置未通过检查。{exc}') from exc
+    try:
+        sp.run([os.environ['SystemRoot']+r'\System32\WindowsPowerShell\v1.0\powershell.exe',
+                '-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'ClaudeManager/src/Build.ps1'],check=True)
+    except sp.CalledProcessError as exc:
+        raise RuntimeError('[E41] 管理器编译失败。请从托盘退出管理器，检查 .NET Framework 4.8。') from exc
     build(images)
     (Path.home()/'Documents/ClaudeStudio').mkdir(parents=True,exist_ok=True)
     print('安装完成。请在管理器选择需要的桌面，首次打开时创建新卷。')

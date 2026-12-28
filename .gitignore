@@ -1,4 +1,6 @@
 /.venv/
+/.venv.saved-*/
+/.setup/
 /ClaudeManager/data/
 /ClaudeManager/checks/
 /GoldCage-Lab/private/
