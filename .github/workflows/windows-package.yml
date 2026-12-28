@@ -1,0 +1,63 @@
+name: Windows installer package
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-version']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'zhangzhazha379/claude-clean-desktop'
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exercise installer branches without installing software
+        shell: powershell
+        run: .\tests\Bootstrap.Tests.ps1
+      - name: Compile desktop manager
+        shell: powershell
+        run: .\ClaudeManager\src\Build.ps1
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Package the checked source tree and create a versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cat .github/release-version)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          archive=claude-clean-desktop.zip
+          git archive --format=zip --prefix=claude-clean-desktop/ --output="$archive" "$GITHUB_SHA" -- . ':(exclude).github'
+          unzip -tq "$archive"
+          unzip -Z1 "$archive" > names.txt
+          for file in Install.cmd Check.cmd Bootstrap.ps1 Start.cmd README.md docs/Troubleshooting.md LICENSE; do
+            grep -Fqx "claude-clean-desktop/$file" names.txt
+          done
+          if grep -E '(^|/)(\.venv|\.setup|private|checks|\.git|__pycache__)/|\.local\.json$|\.env$|\.exe$' names.txt; then exit 1; fi
+          sha256sum "$archive" > "$archive.sha256"
+          cat > notes.md <<'EOF'
+          下载下方 **claude-clean-desktop.zip** 并全部解压，双击 **Install.cmd**。安装器会检查并按需安装 Python 3.12 x64 和 Docker Desktop，检查 WSL 2，等待本机 Linux 引擎。Windows 可能要求授权或重启，Docker 许可和 Claude 登录由本人确认。
+
+          日常启动使用 **Start.cmd**。遇到问题可双击 **Check.cmd**，按错误编号查找解决方法。
+
+          [完整中文指南](https://github.com/zhangzhazha379/claude-clean-desktop#readme) · [故障排查](https://github.com/zhangzhazha379/claude-clean-desktop/blob/main/docs/Troubleshooting.md)
+
+          基于 GoldCage，适用 PolyForm Noncommercial License 1.0.0。
+          Required Notice: Copyright 2026 jidouqie (https://github.com/jidouqie)
+          EOF
+          gh release create "$version" "$archive" "$archive.sha256" --target "$GITHUB_SHA" --title "Claude Clean Desktop $version · Windows" --notes-file notes.md
